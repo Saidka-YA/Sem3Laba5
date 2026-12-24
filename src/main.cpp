@@ -7,14 +7,6 @@
 
 using namespace std;
 
-void printText(char symbol, const char*) {
-    cout << symbol;
-}
-
-void printColor(char symbol, const char* color) {
-    cout << color << symbol << "\033[0m";
-}
-
 int main() {
     cout << "Введите ширину (1–200) и высоту (1–100).\n"
          << "Можно добавить число для повтора карты и режим t или c (цвет).\n"
@@ -25,8 +17,8 @@ int main() {
 
     istringstream input(line);
     int width, height;
-    if (!(input >> width >> height) || width < 1 || width > 200 ||
-        height < 1 || height > 100) {
+    if (!(input >> width >> height) || width < 1 || width > 500 ||
+        height < 1 || height > 500) {
         cerr << "Проверьте размеры карты.\n";
         return 1;
     }
@@ -50,5 +42,9 @@ int main() {
     WorldMap map(width, height, seed);
     cout << "\nКарта " << width << " × " << height << "   Seed: " << seed << '\n';
     MapRenderer renderer;
-    renderer.render(map, mode == "c" ? printColor : printText);
+    if (mode == "c") {
+        renderer.render(map, ColorPrinter());
+    } else {
+        renderer.render(map, TextPrinter());
+    }
 }

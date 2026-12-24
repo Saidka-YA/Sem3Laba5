@@ -5,7 +5,15 @@
 
 using namespace std;
 
-void MapRenderer::render(const WorldMap& map, Writer write) const {
+void TextPrinter::print(char symbol, const char*) const {
+    cout << symbol;
+}
+
+void ColorPrinter::print(char symbol, const char* color) const {
+    cout << color << symbol << "\033[0m";
+}
+
+void MapRenderer::render(const WorldMap& map, const CellPrinter& printer) const {
     struct Style {
         char symbol;
         const char* color;
@@ -26,14 +34,14 @@ void MapRenderer::render(const WorldMap& map, Writer write) const {
         cout << '|';
         for (int x = 0; x < map.width(); ++x) {
             const Style& style = styles[static_cast<int>(map.at(x, y))];
-            write(style.symbol, style.color);
+            printer.print(style.symbol, style.color);
         }
         cout << "|\n";
     }
     cout << border;
 
     for (const Style& style : styles) {
-        write(style.symbol, style.color);
+        printer.print(style.symbol, style.color);
         cout << ' ' << style.name << "  ";
     }
     cout << '\n';
